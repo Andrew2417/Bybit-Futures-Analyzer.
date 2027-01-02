@@ -23,6 +23,7 @@ secrets/
 dist/
 build/
 node_modules/
+*.zip
 
 # ОС/IDE
 .DS_Store
