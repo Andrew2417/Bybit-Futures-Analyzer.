@@ -22,12 +22,12 @@ sudo apt update && sudo apt install -y docker.io docker-compose-plugin git
 sudo usermod -aG docker $USER && newgrp docker
 
 git clone <репозиторий> /opt/cma && cd /opt/cma
-cp .env.example .env        # задать CMA_MASTER_KEY, POSTGRES_PASSWORD,域名
-docker compose up -d --build
-docker compose logs -f cma
+cp .env.example .env        # задать CMA_MASTER_KEY, POSTGRES_PASSWORD, домен
+docker compose -f docker/docker-compose.yml --env-file .env up -d --build
+docker compose -f docker/docker-compose.yml logs -f cma
 ```
 
-`docker-compose.yml` поднимает: `cma` (backend + UI), `postgres:16`,
+Compose-файл `docker/docker-compose.yml` (build context `..`) поднимает: `cma` (backend + UI), `postgres:16`,
 `redis:7` (кэш/очередь уведомлений), `caddy` (автоматический HTTPS).
 
 Переменные окружения:

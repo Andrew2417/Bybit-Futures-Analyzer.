@@ -40,8 +40,8 @@ Android-клиента: клиент не содержит бизнес-логи
 |---|---|---|
 | GET | `/api/dashboard` | `{"status":{...},"threshold":65,"mode_label":"...","modules":[...],"last_signals":[...],"news":[...],"equity":...,"daily_pnl":...,"open_positions":...}` |
 | GET | `/api/market/tickers` | Тикеры всех доступных контрактов: `symbol,last_price,price_24h_change_pct,turnover_24h,funding_rate,open_interest,next_funding_ts` |
-| GET | `/api/market/screener?limit=50` | Рейтинг инструментов 0..100: `symbol,price,change_24h_pct,turnover_24h,funding_rate,score,reasons` (исключает неликвидные пары) |
-| GET | `/api/market/candles/{symbol}/{tf}?limit=200` | `"ts":[...],"open":[...],"high":[...],"low":[...],"close":[...],"volume":[...]` (по возрастанию) |
+| GET | `/api/market/screener?top=15` | Рейтинг инструментов 0..100: `symbol,price,change_24h_pct,turnover_24h,funding_rate,score,reasons` (исключает неликвидные пары) |
+| GET | `/api/market/candles/{symbol}/{tf}?bars=300` | `"ts":[...],"open":[...],"high":[...],"low":[...],"close":[...],"volume":[...]` (по возрастанию) |
 
 Таймфреймы: `1m 3m 5m 15m 30m 1h 2h 4h 6h 12h 1d 1w`.
 

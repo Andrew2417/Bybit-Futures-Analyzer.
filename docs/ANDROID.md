@@ -1,5 +1,59 @@
 # CMA на Android (Этап 1) и перенос на VPS (Этап 2)
 
+## 0. Готовый APK-клиент (собран в репозитории)
+
+В корне лежит `CMA-android.apk` (~37 КБ, `com.cma.analyzer` 1.0.0, minSdk 26 /
+Android 8+, targetSdk 30, подписан отладочным ключом `.build_apk/cma-debug.jks`,
+схемы подписи v2 + v3). Это полноценный Android-клиент CMA: WebView с тем же
+веб-пультом, что отдаёт Backend, плюс нативная обвязка.
+
+**Что умеет приложение**
+
+| Компонент | Назначение |
+|---|---|
+| `CmaActivity` | WebView во весь экран, канал уведомлений `channel_cma`, двойное нажатие «Назад» для выхода |
+| `CmaActivity$Bridge` | JS-мост `window.CMA`: `getServerUrl/setServerUrl`, `getToken/setToken`, `openExternal`, `notify`, `getDeviceInfo` — все ответы в JSON `{"ok":..,"value":..}` |
+| `CmaActivity$Client` | при ошибке загрузки главного фрейма открывает экран ввода адреса Backend вместо пустой страницы ошибки |
+| `CmaActivity$Chrome` | заголовок окна = заголовок страницы пульта |
+| `CmaPulseService` + `$Pulse` | foreground-уведомление «CMA — мониторинг связи» и `GET <url>/api/health` каждые 15 с (таймаут 2 с) |
+
+**Архитектурное ограничение (честно):** APK — это **клиент**, а не сервер.
+Python-движки CMA (numpy/scikit-learn/pandas-free индикаторы, ML, Risk Engine)
+физически не могут исполняться внутри APK: Android не содержит Python-рантайма,
+а сборка APK здесь идёт без Gradle/Chaquopy. Поэтому все расчёты, ключи Bybit и
+история сделок живут на Backend (VPS или ПК/сервер в локальной сети), а приложение
+даёт доступ к тому же пульту с телефона. Никакой логики в клиенте не дублируется:
+контракт — [API.md](API.md). Полный сценарий «сервер в кармане» описан в разделе 6.
+
+**Установка**
+
+```bash
+# по USB (adb из android-tools) или просто скопировать файл на телефон
+adb install -r CMA-android.apk
+```
+
+При первом запуске приложение просит адрес Backend, например
+`http://192.168.1.100:8000` (телефон и сервер в одной сети) или
+`https://cma.example.com` (VPS с HTTPS). Адрес и JWT-сессия сохраняются в
+`SharedPreferences` (`cma_settings`), при недоступности сервера экран настройки
+открывается снова. Кнопка «Назад» на экране пульта не закрывает приложение
+случайно — нужно двойное нажатие.
+
+**Сборка APK из исходников** (без Android SDK, только JDK + aapt2 + smali)
+
+```bash
+pip install jdk4py androguard
+python scripts/fetch_apk_tools.py     # один раз: aapt2, android-33.jar, smali/baksmali, apksigner
+python scripts/check_smali.py scripts/android   # статическая проверка регистров/ссылок
+python scripts/build_apk.py           # -> CMA-android.apk (aapt2 + smali + apksigner)
+```
+
+Исходники клиента — `scripts/android/*.smali` и `cma/server/static/bridge.js`
+(мост отдаётся Backend по `/bridge.js`, поэтому один и тот же файл работает и в
+браузере, и внутри WebView). Проверки в тестах: `tests/test_android_client.py`,
+`tests/js/bridge.test.mjs`. Каталог `.build_apk/` (инструменты, keystore, DEX) в
+Git не хранится и пересоздаётся скриптами.
+
 ## 1. Принцип совместимости
 
 Бизнес-логика CMA целиком написана на Python в пакете `cma/` и **не зависит

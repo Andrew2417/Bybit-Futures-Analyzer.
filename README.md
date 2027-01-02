@@ -4,7 +4,8 @@
 гибридный AI Ensemble из 9 аналитических модулей, обязательный новостной фильтр,
 независимый Risk Management Engine, четыре изолированных режима работы, бэктест
 без look-ahead bias, самообучение моделей с версионированием, REST API + WebSocket
-и веб-пульт управления (контракт для будущего Android-клиента).
+веб-пульт управления и Android-клиент (`CMA-android.apk`, WebView + JS-мост поверх
+того же API).
 
 > **Приоритет:** качество решений, достоверность прогнозов, сохранение капитала,
 > стабильность. Оценка качества сигнала — это рейтинг факторов, а не доказанная
@@ -30,6 +31,21 @@ python -m cma train --symbol BTCUSDT --tf 15m
 ```
 
 Тесты: `python -m pytest -q`
+
+## Мобильный клиент (Android)
+
+`CMA-android.apk` — готовый APK-клиент (minSdk 26 / Android 8+, подписан, ~37 КБ):
+пульт CMA в WebView, экран выбора адреса Backend, JS-мост `window.CMA` для JWT и
+уведомлений, foreground-пульс `/api/health` каждые 15 секунд.
+
+```bash
+adb install -r CMA-android.apk     # или скопировать файл на телефон
+# при первом запуске: http://<ip-сервера>:8000 либо https://<домен-VPS>
+python scripts/build_apk.py        # пересборка APK из scripts/android/*.smali
+```
+
+Клиент не дублирует бизнес-логику: расчёты, ключи Bybit и история остаются на
+Backend. Подробности и ограничения — [docs/ANDROID.md](docs/ANDROID.md).
 
 ## Четыре режима (изолированы)
 
@@ -66,10 +82,9 @@ Bybit API ──► BybitConnector ──► MarketDataEngine ──► Analysis
 
 **Два этапа развёртывания:**
 
-1. **Этап 1 (Android, локально):** весь конвейер выполняется на устройстве,
-   SQLite, локальные ML/GRU-модели (numpy + scikit-learn + TinyGRU), легковесные
-   индикаторы без pandas; задокументирован путь переноса на ONNX Runtime / TFLite —
-   см. [docs/ANDROID.md](docs/ANDROID.md).
+1. **Этап 1 (Android):** клиент `CMA-android.apk` (WebView + JS-мост) работает с
+   Backend по REST/WS; путь «весь конвейер на устройстве» (Python в Termux/Pydroid,
+   ONNX Runtime / TFLite) описан в [docs/ANDROID.md](docs/ANDROID.md).
 2. **Этап 2 (VPS Ubuntu):** CMA Backend работает автономно от смартфона,
    PostgreSQL + Redis + Docker + HTTPS; Android-приложение становится удалённым
    пультом через тот же REST/WS контракт — см. [docs/VPS.md](docs/VPS.md).
@@ -81,7 +96,7 @@ Bybit API ──► BybitConnector ──► MarketDataEngine ──► Analysis
 
 - [docs/API.md](docs/API.md) — REST API, WebSocket, авторизация, контракт сигнала
 - [docs/VPS.md](docs/VPS.md) — развёртывание на Ubuntu, Docker, PostgreSQL, HTTPS, миграция БД, бэкапы
-- [docs/ANDROID.md](docs/ANDROID.md) — этап 1: локальная работа на Android, оптимизация моделей, фоновый режим
+- [docs/ANDROID.md](docs/ANDROID.md) — APK-клиент: сборка, установка, JS-мост, foreground-пульс; локальный запуск на устройстве и оптимизация моделей
 - [docs/MODULES.md](docs/MODULES.md) — описание каждого аналитического и сервисного модуля
 
 ## Безопасность

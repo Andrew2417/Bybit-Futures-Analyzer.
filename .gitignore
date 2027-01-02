@@ -25,6 +25,10 @@ build/
 node_modules/
 *.zip
 
+# Android-сборка: инструменты, keystore, DEX, распакованные assets
+.build_apk/
+.build_tools/
+
 # ОС/IDE
 .DS_Store
 .idea/
