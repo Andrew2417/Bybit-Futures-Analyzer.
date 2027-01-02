@@ -1,0 +1,72 @@
+services:
+  cma:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: cma-backend
+    restart: unless-stopped
+    environment:
+      CMA_MASTER_KEY: ${CMA_MASTER_KEY:?задайте CMA_MASTER_KEY в .env}
+      CMA_DB_URL: postgresql+asyncpg://cma:${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD}@postgres:5432/cma
+      TZ: UTC
+    volumes:
+      - cma_data:/app/data
+      - cma_models:/app/models
+      - cma_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    # Порт не публикуется наружу: доступ только через caddy (HTTPS)
+    expose:
+      - "8000"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: cma-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD}
+      POSTGRES_DB: cma
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cma -d cma"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: cma-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    volumes:
+      - redis_data:/data
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: cma-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CMA_DOMAIN: ${CMA_DOMAIN:?задайте CMA_DOMAIN в .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - cma
+
+volumes:
+  cma_data:
+  cma_models:
+  cma_logs:
+  pg_data:
+  redis_data:
+  caddy_data:
+  caddy_config:

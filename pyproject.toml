@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cma-crypto-market-analyzer"
+version = "0.1.0"
+description = "CMA — Crypto Market Analyzer & Automated Trader (Bybit USDT Perpetual)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "httpx>=0.25",
+    "fastapi>=0.104",
+    "uvicorn[standard]>=0.24",
+    "websockets>=11",
+    "SQLAlchemy>=2.0",
+    "greenlet>=3.0",
+    "aiosqlite>=0.19",
+    "pydantic>=2.4",
+    "cryptography>=41",
+    "scikit-learn>=1.3",
+    "joblib>=1.3",
+]
+
+[project.optional-dependencies]
+# Ускорители градиентного бустинга (Predictive AI). Если не установлены,
+# используется HistGradientBoosting из scikit-learn (тот же алгоритм семейства LightGBM).
+boosters = ["xgboost>=2.0", "lightgbm>=4.0"]
+# PostgreSQL вместо SQLite для VPS-развёртывания
+postgres = ["asyncpg>=0.29"]
+dev = ["pytest>=7.4", "pytest-asyncio>=0.21", "pytest-timeout>=2.2"]
+
+[tool.setuptools.packages.find]
+include = ["cma*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+timeout = 300
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMA — Crypto Market Analyzer</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111827'/><text x='16' y='22' font-size='14' text-anchor='middle' fill='%2322d3ee' font-family='monospace'>C</text></svg>">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <div class="brand-name">CMA</div>
+        <div class="brand-sub">Crypto Market Analyzer</div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div id="sidebar-footer">
+      <div id="ws-status" class="ws-offline">WS offline</div>
+      <div id="ver" class="muted tiny"></div>
+    </div>
+  </aside>
+  <main id="main">
+    <header id="topbar">
+      <div class="topbar-left">
+        <h1 id="view-title">Панель</h1>
+      </div>
+      <div class="topbar-right">
+        <span id="badge-mode" class="badge">—</span>
+        <span id="badge-demo" class="badge demo hidden">ДЕМО-ДАННЫЕ (синтетика)</span>
+        <span id="badge-threshold" class="badge">Порог —</span>
+        <span id="clock" class="muted"></span>
+      </div>
+    </header>
+    <div id="auth-screen" class="hidden"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="toasts"></div>
+<script src="/js/charts.js"></script>
+<script src="/js/core.js"></script>
+<script src="/js/views.js"></script>
+</body>
+</html>

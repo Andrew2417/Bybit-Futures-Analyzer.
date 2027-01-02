@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Данные CMA (история, БД, модели, секреты) — не хранить в Git
+data/
+models/
+logs/
+*.sqlite
+*.sqlite-journal
+*.db
+secrets/
+*.key
+.env
+
+# Собранное
+dist/
+build/
+node_modules/
+
+# ОС/IDE
+.DS_Store
+.idea/
+.vscode/

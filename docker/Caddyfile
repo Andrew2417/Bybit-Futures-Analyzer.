@@ -1,0 +1,13 @@
+{$CMA_DOMAIN} {
+    encode gzip
+    reverse_proxy cma:8000 {
+        header_up X-Forwarded-Proto {scheme}
+        transport http {
+            read_timeout 3600s
+            write_timeout 3600s
+        }
+    }
+    log {
+        output stdout
+    }
+}
